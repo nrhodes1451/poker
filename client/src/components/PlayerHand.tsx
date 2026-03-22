@@ -5,7 +5,7 @@ import "./PlayerHand.css";
 
 interface Props {
   cards: CardData[];
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   handNumber: number;
 }
 

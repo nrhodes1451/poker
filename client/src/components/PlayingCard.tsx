@@ -6,7 +6,7 @@ import "./PlayingCard.css";
 interface Props {
   card?: CardData;
   faceDown?: boolean;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   highlight?: boolean;
   /** Staggers flip transition when multiple cards reveal together */
   flipDelayMs?: number;

@@ -126,6 +126,14 @@
   font-size: 1.1rem;
 }
 
+/* Table / iPad — larger board to match wider felt racetrack */
+.playing-card.xl,
+.playing-card.xl .playing-card-inner {
+  width: 132px;
+  height: 190px;
+  font-size: 1.28rem;
+}
+
 /* Suit/rank color — must target the face (class lives on .playing-card-face--front, not only on .playing-card) */
 .playing-card-face--front.red,
 .playing-card.red .playing-card-face--front {
@@ -187,6 +195,10 @@
   font-size: 3.2em;
 }
 
+.xl .card-suit-large {
+  font-size: 3.6em;
+}
+
 /* Card back */
 .card-back {
   background: #1a4d8f;
@@ -229,6 +241,11 @@
 .card-slot-empty.lg {
   width: 100px;
   height: 144px;
+}
+
+.card-slot-empty.xl {
+  width: 132px;
+  height: 190px;
 }
 
 @media (prefers-reduced-motion: reduce) {

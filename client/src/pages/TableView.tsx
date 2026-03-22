@@ -87,7 +87,7 @@ export function TableView() {
         )}
 
         <div className="table-center">
-          <CommunityCards cards={state.community_cards} handNumber={state.hand_number} size="lg" />
+          <CommunityCards cards={state.community_cards} handNumber={state.hand_number} size="xl" />
           <div className="pot-display">
             {state.pot > 0 && <span className="pot-amount">Pot: {state.pot}</span>}
           </div>
@@ -211,7 +211,7 @@ function PlayerSeat({
               key={`${handKey}-${i}`}
               card={card}
               faceDown={!holeRevealed}
-              size="md"
+              size="lg"
               highlight={isWinner}
               flipDelayMs={i * 85}
               dealMotion
