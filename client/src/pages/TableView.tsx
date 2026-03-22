@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { CommunityCards } from "../components/CommunityCards";
 import { PlayingCard } from "../components/PlayingCard";
@@ -7,6 +7,7 @@ import "./TableView.css";
 
 export function TableView() {
   const { gameId } = useParams<{ gameId: string }>();
+  const navigate = useNavigate();
   const { state, connected, error } = useGameSocket<TableState>({
     gameId: gameId!,
     role: "table",
@@ -108,6 +109,11 @@ export function TableView() {
             {state.game_over
               ? `Game Over — ${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins!`
               : `${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins ${state.win_amount}!`}
+            {state.game_over && (
+              <button className="btn btn-gold table-new-game-btn" onClick={() => navigate("/")}>
+                New Game
+              </button>
+            )}
           </div>
         )}
       </div>

@@ -30,12 +30,14 @@ class PlayerState:
     chips: int
     hole_cards: list[Card] = field(default_factory=list)
     current_bet: int = 0
+    total_invested: int = 0
     folded: bool = False
     has_acted: bool = False
 
     def reset_for_hand(self, keep_chips: bool = True) -> None:
         self.hole_cards = []
         self.current_bet = 0
+        self.total_invested = 0
         self.folded = False
         self.has_acted = False
         if not keep_chips:
@@ -133,10 +135,12 @@ class TexasHoldem:
         sb_amount = min(SMALL_BLIND, sb_player.chips)
         sb_player.chips -= sb_amount
         sb_player.current_bet = sb_amount
+        sb_player.total_invested = sb_amount
 
         bb_amount = min(BIG_BLIND, bb_player.chips)
         bb_player.chips -= bb_amount
         bb_player.current_bet = bb_amount
+        bb_player.total_invested = bb_amount
 
         self.pot = sb_amount + bb_amount
         self.current_bet = bb_amount
@@ -164,13 +168,15 @@ class TexasHoldem:
 
         if to_call == 0:
             actions.append(ActionType.CHECK)
-        elif to_call > 0 and player.chips >= to_call:
+        elif to_call > 0:
+            # CALL is always available if there's something to call,
+            # even if you don't have enough (you call for all your chips)
             actions.append(ActionType.CALL)
 
-        if player.chips > to_call:
+        if player.chips > to_call and to_call >= 0:
             actions.append(ActionType.RAISE)
 
-        if player.chips > 0:
+        if player.chips > 0 and to_call > 0:
             actions.append(ActionType.ALL_IN)
 
         return actions
@@ -200,6 +206,7 @@ class TexasHoldem:
             amount = min(to_call, player.chips)
             player.chips -= amount
             player.current_bet += amount
+            player.total_invested += amount
             self.pot += amount
             player.has_acted = True
 
@@ -213,6 +220,7 @@ class TexasHoldem:
             actual = min(total_to_put_in, player.chips)
             player.chips -= actual
             player.current_bet += actual
+            player.total_invested += actual
             self.pot += actual
             self.current_bet = player.current_bet
             self.min_raise = raise_amount
@@ -226,6 +234,7 @@ class TexasHoldem:
             amount = player.chips
             player.chips = 0
             player.current_bet += amount
+            player.total_invested += amount
             self.pot += amount
             if player.current_bet > self.current_bet:
                 raise_size = player.current_bet - self.current_bet
@@ -284,8 +293,8 @@ class TexasHoldem:
             return
 
         active = self._active_players()
-        all_allin = all(self.players[pid].chips == 0 for pid in active)
-        if all_allin:
+        players_who_can_bet = [pid for pid in active if self.players[pid].chips > 0]
+        if len(players_who_can_bet) <= 1:
             self._run_out_board()
             return
 
@@ -312,6 +321,16 @@ class TexasHoldem:
     def _showdown(self) -> None:
         self.phase = Phase.SHOWDOWN
         active = self._active_players()
+
+        # Return uncallable excess in heads-up: if one player put in more
+        # than the other, the difference can't be won and goes back.
+        if len(active) == 2:
+            p1, p2 = [self.players[pid] for pid in active]
+            excess = abs(p1.total_invested - p2.total_invested)
+            if excess > 0:
+                bigger = p1 if p1.total_invested > p2.total_invested else p2
+                bigger.chips += excess
+                self.pot -= excess
 
         player_cards = {
             pid: self.players[pid].hole_cards for pid in active
