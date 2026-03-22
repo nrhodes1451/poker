@@ -1,45 +1,144 @@
 .playing-card {
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* --- Flat back (no card data) --- */
+.playing-card--flat-back {
   position: relative;
   border-radius: 8px;
-  background: var(--card-white);
   box-shadow: 0 2px 8px var(--card-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
-  user-select: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  flex-shrink: 0;
 }
 
-.playing-card.sm {
+.playing-card--flat-back:hover {
+  transform: translateY(-6px) rotateX(4deg) rotateY(-6deg);
+}
+
+.playing-card--flat-back.highlight {
+  box-shadow: 0 0 16px 4px var(--gold);
+}
+
+.playing-card--flat-back.highlight:not(:hover) {
+  transform: translateY(-4px);
+}
+
+.playing-card--flat-back.highlight:hover {
+  transform: translateY(-7px) rotateX(4deg) rotateY(-6deg);
+}
+
+/* --- 3D scene (card with data) --- */
+.playing-card-deal {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+  transition-delay: var(--playing-card-deal-delay, 0ms);
+  transform: translateY(var(--deal-dy, 52px)) translateX(var(--deal-dx, 28px)) scale(0.86);
+  opacity: 0.65;
+}
+
+.playing-card-deal--landed {
+  transform: none;
+  opacity: 1;
+}
+
+.playing-card-scene {
+  position: relative;
+  perspective: 1000px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.playing-card-scene:hover {
+  transform: translateY(-6px) rotateX(4deg) rotateY(-6deg);
+}
+
+.playing-card-scene.highlight {
+  box-shadow: 0 0 16px 4px var(--gold);
+}
+
+.playing-card-scene.highlight:not(:hover) {
+  transform: translateY(-4px);
+}
+
+.playing-card-scene.highlight:hover {
+  transform: translateY(-7px) rotateX(4deg) rotateY(-6deg);
+}
+
+.playing-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: var(--playing-card-flip-delay, 0ms);
+  transform: rotateY(0deg);
+}
+
+.playing-card-inner--face-down {
+  transform: rotateY(180deg);
+}
+
+.playing-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 2px 8px var(--card-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.playing-card-face--front {
+  background: var(--card-white);
+  transform: rotateY(0deg);
+}
+
+.playing-card-face--back {
+  transform: rotateY(180deg);
+}
+
+.playing-card.sm,
+.playing-card.sm .playing-card-inner {
   width: 52px;
   height: 76px;
   font-size: 0.7rem;
 }
 
-.playing-card.md {
+.playing-card.md,
+.playing-card.md .playing-card-inner {
   width: 72px;
   height: 104px;
   font-size: 0.9rem;
 }
 
-.playing-card.lg {
+.playing-card.lg,
+.playing-card.lg .playing-card-inner {
   width: 100px;
   height: 144px;
   font-size: 1.1rem;
 }
 
-.playing-card.highlight {
-  box-shadow: 0 0 16px 4px var(--gold);
-  transform: translateY(-4px);
-}
-
-.playing-card.red {
+/* Suit/rank color — must target the face (class lives on .playing-card-face--front, not only on .playing-card) */
+.playing-card-face--front.red,
+.playing-card.red .playing-card-face--front {
   color: var(--red);
 }
 
-.playing-card.black {
+.playing-card-face--front.black,
+.playing-card.black .playing-card-face--front {
   color: var(--black);
+}
+
+.playing-card-face--front {
+  -webkit-font-smoothing: antialiased;
 }
 
 .card-corner {
@@ -130,4 +229,31 @@
 .card-slot-empty.lg {
   width: 100px;
   height: 144px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing-card-inner {
+    transition: none;
+  }
+
+  .playing-card-deal {
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .playing-card-scene,
+  .playing-card--flat-back {
+    transition: none;
+  }
+
+  .playing-card-scene:hover,
+  .playing-card--flat-back:hover {
+    transform: none;
+  }
+
+  .playing-card-scene.highlight,
+  .playing-card--flat-back.highlight {
+    transform: translateY(-2px);
+  }
 }

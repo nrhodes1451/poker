@@ -1,9 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { CommunityCards } from "../components/CommunityCards";
 import { PlayingCard } from "../components/PlayingCard";
-import type { TableState } from "../types/game";
+import type { CardData, TableState } from "../types/game";
 import "./TableView.css";
 
 export function TableView() {
@@ -78,12 +78,13 @@ export function TableView() {
             holeCards={isShowdown ? players[0][1].hole_cards : undefined}
             handRank={isShowdown ? players[0][1].hand_rank : undefined}
             isWinner={isShowdown && state.winners?.includes(players[0][0])}
+            handNumber={state.hand_number}
             position="top"
           />
         )}
 
         <div className="table-center">
-          <CommunityCards cards={state.community_cards} size="lg" />
+          <CommunityCards cards={state.community_cards} handNumber={state.hand_number} size="lg" />
           <div className="pot-display">
             {state.pot > 0 && <span className="pot-amount">Pot: {state.pot}</span>}
           </div>
@@ -101,6 +102,7 @@ export function TableView() {
             holeCards={isShowdown ? players[1][1].hole_cards : undefined}
             handRank={isShowdown ? players[1][1].hand_rank : undefined}
             isWinner={isShowdown && state.winners?.includes(players[1][0])}
+            handNumber={state.hand_number}
             position="bottom"
           />
         )}
@@ -135,9 +137,10 @@ interface PlayerSeatProps {
   isDealer: boolean;
   isTurn: boolean;
   folded: boolean;
-  holeCards?: { rank: number; rank_name: string; suit: string; suit_symbol: string; color: "red" | "black"; display: string }[];
+  holeCards?: CardData[];
   handRank?: string;
   isWinner?: boolean;
+  handNumber: number;
   position: "top" | "bottom";
 }
 
@@ -151,8 +154,40 @@ function PlayerSeat({
   holeCards,
   handRank,
   isWinner,
+  handNumber,
   position,
 }: PlayerSeatProps) {
+  const handKey =
+    holeCards && holeCards.length > 0
+      ? `${handNumber}-${holeCards.map((c) => c.display).join("|")}`
+      : "";
+
+  const [holeRevealed, setHoleRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!handKey || !holeCards?.length) {
+      setHoleRevealed(false);
+      return;
+    }
+    setHoleRevealed(false);
+    let cancelled = false;
+    let tid: ReturnType<typeof setTimeout> | undefined;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        const n = holeCards.length;
+        const flipAfter = 560 + Math.max(0, n - 1) * 80 + 220;
+        tid = window.setTimeout(() => {
+          if (!cancelled) setHoleRevealed(true);
+        }, flipAfter);
+      });
+    });
+    return () => {
+      cancelled = true;
+      if (tid !== undefined) clearTimeout(tid);
+    };
+  }, [handKey, holeCards]);
+
   return (
     <div className={`player-seat ${position} ${isTurn ? "active-turn" : ""} ${folded ? "folded" : ""} ${isWinner ? "winner" : ""}`}>
       <div className="seat-info">
@@ -168,7 +203,17 @@ function PlayerSeat({
       {holeCards && (
         <div className="seat-cards">
           {holeCards.map((card, i) => (
-            <PlayingCard key={i} card={card} size="md" highlight={isWinner} />
+            <PlayingCard
+              key={`${handKey}-${i}`}
+              card={card}
+              faceDown={!holeRevealed}
+              size="md"
+              highlight={isWinner}
+              flipDelayMs={i * 85}
+              dealMotion
+              dealStaggerMs={i * 75}
+              dealEpoch={`${handKey}-${position}-${i}-${card.display}`}
+            />
           ))}
         </div>
       )}

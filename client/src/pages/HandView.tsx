@@ -99,7 +99,7 @@ function HandViewInner({ gameId, session }: { gameId: string; session: GameSessi
           </div>
 
           <div className="hand-cards-area">
-            <PlayerHand cards={state.your_cards} size="lg" />
+            <PlayerHand cards={state.your_cards} handNumber={state.hand_number} size="lg" />
           </div>
 
           {isShowdown ? (

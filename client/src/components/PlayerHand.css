@@ -6,10 +6,4 @@
   padding: 16px;
 }
 
-.player-hand .playing-card {
-  transition: transform 0.2s ease;
-}
-
-.player-hand .playing-card:hover {
-  transform: translateY(-6px);
-}
+/* Hover / lift / tilt live on `.playing-card` in PlayingCard.css */
