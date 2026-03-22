@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { PlayerHand } from "../components/PlayerHand";
-import { CommunityCards } from "../components/CommunityCards";
 import { BettingControls } from "../components/BettingControls";
 import type { HandState, GameSession } from "../types/game";
 import "./HandView.css";
@@ -91,12 +90,6 @@ function HandViewInner({ gameId, session }: { gameId: string; session: GameSessi
             <span>Opp: <strong>{state.opponent_chips}</strong></span>
             {state.opponent_folded && <span className="opp-folded">Opp Folded</span>}
           </div>
-
-          {state.community_cards.length > 0 && (
-            <div className="hand-community">
-              <CommunityCards cards={state.community_cards} size="sm" />
-            </div>
-          )}
 
           <div className="hand-cards-area">
             <PlayerHand cards={state.your_cards} size="lg" />
