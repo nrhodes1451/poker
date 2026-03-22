@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useCallback } from "react";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { PlayerHand } from "../components/PlayerHand";
 import { BettingControls } from "../components/BettingControls";
@@ -28,11 +29,17 @@ export function HandView() {
 }
 
 function HandViewInner({ gameId, session }: { gameId: string; session: GameSession }) {
+  const navigate = useNavigate();
   const { state, connected, error, sendAction, sendNextHand } = useGameSocket<HandState>({
     gameId,
     role: session.role,
     token: session.token,
   });
+
+  const handleNewGame = useCallback(() => {
+    sessionStorage.removeItem(`poker_session_${gameId}`);
+    navigate("/");
+  }, [gameId, navigate]);
 
   if (!connected) {
     return (
@@ -98,7 +105,9 @@ function HandViewInner({ gameId, session }: { gameId: string; session: GameSessi
           {isShowdown ? (
             <div className="hand-showdown">
               <div className={`showdown-result ${isWinner ? "win" : "lose"}`}>
-                {isWinner ? `You win ${state.win_amount}!` : "You lose"}
+                {isWinner
+                  ? `${state.your_name} wins ${state.win_amount}!`
+                  : `${state.opponent_name} wins ${state.win_amount}!`}
               </div>
               {state.your_hand_rank && (
                 <div className="showdown-hand-rank">Your hand: {state.your_hand_rank}</div>
@@ -118,9 +127,20 @@ function HandViewInner({ gameId, session }: { gameId: string; session: GameSessi
                   )}
                 </div>
               )}
-              <button className="btn btn-gold next-hand-btn" onClick={sendNextHand}>
-                Next Hand
-              </button>
+              {state.game_over ? (
+                <>
+                  <div className="game-over-banner">
+                    Game Over — {isWinner ? state.your_name : state.opponent_name} wins!
+                  </div>
+                  <button className="btn btn-gold next-hand-btn" onClick={handleNewGame}>
+                    New Game
+                  </button>
+                </>
+              ) : (
+                <button className="btn btn-gold next-hand-btn" onClick={sendNextHand}>
+                  Next Hand
+                </button>
+              )}
             </div>
           ) : state.is_your_turn ? (
             <BettingControls

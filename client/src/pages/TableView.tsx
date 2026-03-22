@@ -105,8 +105,9 @@ export function TableView() {
 
         {isShowdown && state.winners && (
           <div className="winner-banner">
-            {state.winners.map((w) => state.players[w]?.name).join(" & ")} wins{" "}
-            {state.win_amount}!
+            {state.game_over
+              ? `Game Over — ${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins!`
+              : `${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins ${state.win_amount}!`}
           </div>
         )}
       </div>

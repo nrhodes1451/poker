@@ -18,6 +18,7 @@ export function Lobby() {
       const res = await fetch("/api/games", { method: "POST" });
       const data = await res.json();
       setCreatedGameId(data.game_id);
+      navigate(`/games/${data.game_id}/table`);
     } catch {
       setError("Failed to create game");
     } finally {

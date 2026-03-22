@@ -26,13 +26,16 @@ export interface TableState {
   hand_number: number;
   winners?: string[];
   win_amount?: number;
+  game_over?: boolean;
 }
 
 export interface HandState {
   phase: string;
+  your_name: string;
   your_cards: CardData[];
   your_chips: number;
   your_bet: number;
+  opponent_name: string;
   opponent_chips: number;
   opponent_bet: number;
   opponent_folded: boolean;
@@ -51,6 +54,7 @@ export interface HandState {
   opponent_cards?: CardData[];
   your_hand_rank?: string;
   opponent_hand_rank?: string;
+  game_over?: boolean;
 }
 
 export interface WSMessage {

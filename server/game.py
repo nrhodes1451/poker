@@ -365,6 +365,7 @@ class TexasHoldem:
         if self.phase == Phase.SHOWDOWN:
             result["winners"] = self.winners
             result["win_amount"] = self.win_amount
+            result["game_over"] = self.is_game_over()
 
         return result
 
@@ -398,9 +399,11 @@ class TexasHoldem:
 
         result: dict = {
             "phase": self.phase.value,
+            "your_name": player.name,
             "your_cards": [c.to_dict() for c in player.hole_cards],
             "your_chips": player.chips,
             "your_bet": player.current_bet,
+            "opponent_name": opponent.name,
             "opponent_chips": opponent.chips,
             "opponent_bet": opponent.current_bet,
             "opponent_folded": opponent.folded,
@@ -419,6 +422,7 @@ class TexasHoldem:
         if self.phase == Phase.SHOWDOWN:
             result["winners"] = self.winners
             result["win_amount"] = self.win_amount
+            result["game_over"] = self.is_game_over()
             if not opponent.folded:
                 result["opponent_cards"] = [c.to_dict() for c in opponent.hole_cards]
             if player_id in self.evaluated_hands:
