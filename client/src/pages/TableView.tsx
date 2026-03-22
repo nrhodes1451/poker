@@ -66,6 +66,9 @@ export function TableView() {
       </div>
 
       <div className="felt">
+        <div className="felt-racetrack" aria-hidden="true" />
+        <div className="felt-texture" aria-hidden="true" />
+        <div className="felt-inner">
         {/* Top player */}
         {players[0] && (
           <PlayerSeat
@@ -125,6 +128,7 @@ export function TableView() {
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
