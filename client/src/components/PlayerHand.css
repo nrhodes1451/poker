@@ -1,0 +1,15 @@
+.player-hand {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.player-hand .playing-card {
+  transition: transform 0.2s ease;
+}
+
+.player-hand .playing-card:hover {
+  transform: translateY(-6px);
+}

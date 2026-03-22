@@ -1,0 +1,12 @@
+[project]
+name = "poker"
+version = "0.1.0"
+description = "Local network multiplayer Texas Hold'em poker"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.135.1",
+    "pydantic>=2.12.5",
+    "uvicorn[standard]>=0.42.0",
+    "websockets>=16.0",
+]
