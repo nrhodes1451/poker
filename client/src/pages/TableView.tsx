@@ -1,4 +1,5 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useCallback } from "react";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { CommunityCards } from "../components/CommunityCards";
 import { PlayingCard } from "../components/PlayingCard";
@@ -7,7 +8,6 @@ import "./TableView.css";
 
 export function TableView() {
   const { gameId } = useParams<{ gameId: string }>();
-  const navigate = useNavigate();
   const { state, connected, error } = useGameSocket<TableState>({
     gameId: gameId!,
     role: "table",
@@ -36,6 +36,12 @@ export function TableView() {
       </div>
     );
   }
+
+  const handleNewGame = useCallback(async () => {
+    const res = await fetch("/api/games", { method: "POST" });
+    const data = await res.json();
+    window.location.href = `/games/${data.game_id}/table`;
+  }, []);
 
   const players = Object.entries(state.players);
   const isShowdown = state.phase === "showdown";
@@ -110,7 +116,7 @@ export function TableView() {
               ? `Game Over — ${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins!`
               : `${state.winners.map((w) => state.players[w]?.name).join(" & ")} wins ${state.win_amount}!`}
             {state.game_over && (
-              <button className="btn btn-gold table-new-game-btn" onClick={() => navigate("/")}>
+              <button className="btn btn-gold table-new-game-btn" onClick={handleNewGame}>
                 New Game
               </button>
             )}
