@@ -366,7 +366,7 @@ class TexasHoldem:
                 "folded": p.folded,
                 "is_dealer": self.player_order.index(pid) == self.dealer_index,
             }
-            if self.phase == Phase.SHOWDOWN and not p.folded:
+            if self.phase == Phase.SHOWDOWN and not p.folded and self.evaluated_hands:
                 info["hole_cards"] = [c.to_dict() for c in p.hole_cards]
                 if pid in self.evaluated_hands:
                     info["hand_rank"] = self.evaluated_hands[pid].rank.display_name
@@ -442,7 +442,7 @@ class TexasHoldem:
             result["winners"] = self.winners
             result["win_amount"] = self.win_amount
             result["game_over"] = self.is_game_over()
-            if not opponent.folded:
+            if not opponent.folded and self.evaluated_hands:
                 result["opponent_cards"] = [c.to_dict() for c in opponent.hole_cards]
             if player_id in self.evaluated_hands:
                 result["your_hand_rank"] = self.evaluated_hands[player_id].rank.display_name

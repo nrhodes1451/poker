@@ -1,5 +1,6 @@
-import { useState } from "react";
 import "./BettingControls.css";
+
+const BIG_BLIND = 20;
 
 interface Props {
   legalActions: string[];
@@ -20,13 +21,14 @@ export function BettingControls({
 }: Props) {
   const toCall = currentBet - yourBet;
   const maxRaise = yourChips - toCall;
-  const [raiseAmount, setRaiseAmount] = useState(Math.min(minRaise, maxRaise));
 
   const canFold = legalActions.includes("fold");
   const canCheck = legalActions.includes("check");
   const canCall = legalActions.includes("call");
   const canRaise = legalActions.includes("raise");
   const canAllIn = legalActions.includes("all_in");
+
+  const raisePresets = [BIG_BLIND, BIG_BLIND * 2, BIG_BLIND * 4];
 
   return (
     <div className="betting-controls">
@@ -54,21 +56,20 @@ export function BettingControls({
       </div>
 
       {canRaise && (
-        <div className="raise-controls">
-          <input
-            type="range"
-            min={minRaise}
-            max={maxRaise}
-            value={raiseAmount}
-            onChange={(e) => setRaiseAmount(Number(e.target.value))}
-            className="raise-slider"
-          />
-          <button
-            className="btn btn-raise"
-            onClick={() => onAction("raise", raiseAmount)}
-          >
-            Raise {raiseAmount}
-          </button>
+        <div className="raise-presets">
+          {raisePresets.map((amount) => {
+            const clamped = Math.max(minRaise, Math.min(amount, maxRaise));
+            if (clamped > maxRaise) return null;
+            return (
+              <button
+                key={amount}
+                className="btn btn-raise"
+                onClick={() => onAction("raise", clamped)}
+              >
+                Raise {clamped}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
