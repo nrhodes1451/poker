@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useCallback } from "react";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { CommunityCards } from "../components/CommunityCards";
@@ -8,10 +8,17 @@ import "./TableView.css";
 
 export function TableView() {
   const { gameId } = useParams<{ gameId: string }>();
+  const navigate = useNavigate();
   const { state, connected, error } = useGameSocket<TableState>({
     gameId: gameId!,
     role: "table",
   });
+
+  const handleNewGame = useCallback(async () => {
+    const res = await fetch("/api/games", { method: "POST" });
+    const data = await res.json();
+    navigate(`/games/${data.game_id}/table`);
+  }, [navigate]);
 
   if (error) {
     return (
@@ -36,12 +43,6 @@ export function TableView() {
       </div>
     );
   }
-
-  const handleNewGame = useCallback(async () => {
-    const res = await fetch("/api/games", { method: "POST" });
-    const data = await res.json();
-    window.location.href = `/games/${data.game_id}/table`;
-  }, []);
 
   const players = Object.entries(state.players);
   const isShowdown = state.phase === "showdown";

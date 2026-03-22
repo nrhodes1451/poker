@@ -7,7 +7,6 @@ export function Lobby() {
   const navigate = useNavigate();
   const [gameCode, setGameCode] = useState("");
   const [playerName, setPlayerName] = useState("");
-  const [createdGameId, setCreatedGameId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,17 +16,15 @@ export function Lobby() {
     try {
       const res = await fetch("/api/games", { method: "POST" });
       const data = await res.json();
-      setCreatedGameId(data.game_id);
       navigate(`/games/${data.game_id}/table`);
     } catch {
       setError("Failed to create game");
-    } finally {
       setLoading(false);
     }
   }
 
   async function handleJoin() {
-    const code = (gameCode || createdGameId || "").trim().toLowerCase();
+    const code = gameCode.trim().toLowerCase();
     const name = playerName.trim();
     if (!code || !name) {
       setError("Enter a game code and your name");
@@ -46,6 +43,7 @@ export function Lobby() {
       if (!res.ok) {
         const err = await res.json();
         setError(err.detail || "Failed to join");
+        setLoading(false);
         return;
       }
 
@@ -60,18 +58,8 @@ export function Lobby() {
       navigate(`/games/${code}/hand`);
     } catch {
       setError("Failed to join game");
-    } finally {
       setLoading(false);
     }
-  }
-
-  function handleOpenTable() {
-    const code = (gameCode || createdGameId || "").trim().toLowerCase();
-    if (!code) {
-      setError("Enter or create a game code first");
-      return;
-    }
-    navigate(`/games/${code}/table`);
   }
 
   return (
@@ -80,17 +68,9 @@ export function Lobby() {
         <h1 className="lobby-title">Poker</h1>
         <p className="lobby-subtitle">Local Network Texas Hold'em</p>
 
-        {!createdGameId ? (
-          <button className="btn btn-gold lobby-btn" onClick={handleCreate} disabled={loading}>
-            New Game
-          </button>
-        ) : (
-          <div className="game-created">
-            <p className="game-code-label">Game Code</p>
-            <p className="game-code">{createdGameId}</p>
-            <p className="game-code-hint">Share this code with your partner</p>
-          </div>
-        )}
+        <button className="btn btn-gold lobby-btn" onClick={handleCreate} disabled={loading}>
+          New Game
+        </button>
 
         <div className="divider">
           <span>Join a Game</span>
@@ -99,7 +79,7 @@ export function Lobby() {
         <input
           type="text"
           placeholder="Game code"
-          value={gameCode || createdGameId || ""}
+          value={gameCode}
           onChange={(e) => setGameCode(e.target.value)}
           maxLength={6}
           className="lobby-input"
@@ -113,14 +93,9 @@ export function Lobby() {
           onKeyDown={(e) => e.key === "Enter" && handleJoin()}
         />
 
-        <div className="lobby-actions">
-          <button className="btn btn-primary lobby-btn" onClick={handleJoin} disabled={loading}>
-            Join as Player
-          </button>
-          <button className="btn btn-table lobby-btn" onClick={handleOpenTable} disabled={loading}>
-            Open Table View
-          </button>
-        </div>
+        <button className="btn btn-primary lobby-btn" onClick={handleJoin} disabled={loading}>
+          Join as Player
+        </button>
 
         {error && <p className="lobby-error">{error}</p>}
       </div>

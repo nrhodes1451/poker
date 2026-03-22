@@ -57,10 +57,12 @@ export function useGameSocket<T>({ gameId, role, token }: UseGameSocketOptions) 
   }, [gameId, role, token]);
 
   useEffect(() => {
+    fatalRef.current = false;
     connect();
     return () => {
       clearTimeout(reconnectTimer.current);
-      wsRef.current?.close();
+      wsRef.current?.close(4000, "navigating");
+      wsRef.current = null;
     };
   }, [connect]);
 

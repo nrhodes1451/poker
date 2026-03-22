@@ -4,8 +4,9 @@ import logging
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .manager import GameManager
@@ -184,4 +185,12 @@ async def game_websocket(
 
 client_dist = Path(__file__).parent.parent / "client" / "dist"
 if client_dist.exists():
-    app.mount("/", StaticFiles(directory=str(client_dist), html=True), name="static")
+    app.mount("/assets", StaticFiles(directory=str(client_dist / "assets")), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(request: Request, full_path: str):
+        """Serve index.html for all non-API/WS routes (SPA catch-all)."""
+        file_path = client_dist / full_path
+        if full_path and file_path.is_file():
+            return FileResponse(file_path)
+        return FileResponse(client_dist / "index.html")
